@@ -12,7 +12,7 @@ HVRuler
 + Home/End, PgUp/PgDwn for bigger jumps.
 + Q to quit
 
-Deskbar menu position: Desktop applets
+Deskbar menu position: Applications | System
 
 Written and packaged for Haiku by Michel Clasquin-Johnson. Tested on Haiku R1/beta6 x86_64.
 
