@@ -1,0 +1,91 @@
+#!renkubasic
+
+doc Hruler
+doc A horizontal onscreen ruler
+doc
+doc Michel Clasquin-Johnson, 2024, WTFPL
+
+//**GLOBAL VARIABLES****
+Hresolution=peek("desktopwidth")
+Hrulesize=int(Hresolution * 0.8)
+Vrulesize= 50
+InitialHOffset= int(Hresolution * 0.1)
+InitialVOffset= 50
+k$ = "": oldk$ = ""
+currentxpos=0 : currentypos=0
+
+OpenWindow()
+
+//**** Main  Loop****
+while(not leavingLoop)
+	while (k$ = oldk$)
+		k$ = keyboard message$("Ruler")
+	wend
+	//print k$
+	if upper$(k$) = "Q" then
+		leavingLoop=1
+	elseif k$ ="up"
+		GetCurrentPositions()
+		if currentypos > 10 window set "MainWindow","Moveto", currentxpos,  currentypos - 1
+	elseif k$ ="pageup"
+		GetCurrentPositions()
+		if currentypos > 10 window set "MainWindow","Moveto", currentxpos,  currentypos - 25
+	elseif k$="down"
+		GetCurrentPositions()
+		if currentypos < peek("desktopheight") - 10  window set "MainWindow", "Moveto", currentxpos,  currentypos + 1
+	elseif k$="pagedown"
+		GetCurrentPositions()
+		if currentypos < peek("desktopheight") - 10  window set "MainWindow", "Moveto", currentxpos,  currentypos + 25
+	elseif k$ ="left"
+		GetCurrentPositions()
+		if currentxpos > 10 window set "MainWindow","Moveto", currentxpos -1,  currentypos 
+	elseif k$ ="home"
+		GetCurrentPositions()
+		if currentxpos > 20 window set "MainWindow","Moveto", currentxpos -50,  currentypos 
+	elseif k$ ="right"
+		GetCurrentPositions()
+		if currentxpos < peek("desktopwidth") - 10 window set "MainWindow","Moveto", currentxpos + 1,  currentypos 
+	elseif k$ ="end"
+		GetCurrentPositions()
+		if currentxpos < peek("desktopwidth") -40 window set "MainWindow","Moveto", currentxpos +35,  currentypos 
+	endif
+	oldk$ = k$
+wend
+
+CloseWindow()
+end
+
+
+// Setup the main window here
+sub OpenWindow()
+	window open InitialHOffset,InitialVOffset to (InitialHOffset + Hrulesize),(InitialVOffset + Vrulesize), "MainWindow", "HRuler"
+	window set "MainWindow", "Look", "Floating"
+	window set "MainWindow",  "Flags", "Not-Closable"
+	window set "MainWindow", "Flags", "Not-Zoomable"
+	window set "MainWindow",  "Flags", "Not-Resizable"
+	view 0,0 to Hrulesize, Vrulesize, "Ruler", "MainWindow"
+	option set "Ruler", "Focus", 1
+	tooltip "Ruler", "Move the ruler by grabbing the tab or border.\nUse arrow keys to reposition by 1 pixel,\nHome. End. PageUp and PageDown for larger jumps,\n or Q to quit this ruler"
+	for f = 0 to Hrulesize  step 10
+		draw line f, Vrulesize-5 to f, Vrulesize, "Ruler" 
+		draw set "BGColor", 194,169,43, "Ruler"
+	next f
+	for f =0 to Hrulesize step 50
+		 draw line f, Vrulesize-5 to f, Vrulesize -10, "Ruler"
+		 if f > 0 then
+		 	draw text f - 10, Vrulesize - 15, str$(f), "Ruler"
+		 endif
+	next f
+	return
+end sub
+
+// Close down the main window
+sub CloseWindow()
+	window close "MainWindow"
+	return
+end sub
+
+sub GetCurrentPositions()
+		currentxpos=window get "MainWindow", "Position-X"
+		currentypos=window get "MainWindow", "Position-Y"
+end sub
